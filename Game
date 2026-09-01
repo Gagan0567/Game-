@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch the Ball 🎯</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        text-align: center;
+        overflow: hidden;
+    }
+
+    h1 {
+        margin: 20px 0 10px;
+    }
+
+    .info {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+
+    #game {
+        position: relative;
+        width: 95%;
+        max-width: 700px;
+        height: 70vh;
+        margin: auto;
+        background: rgba(255,255,255,0.15);
+        border: 3px solid white;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    #ball {
+        position: absolute;
+        width: 55px;
+        height: 55px;
+        background: #ff4757;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 0 20px rgba(255,255,255,0.7);
+        display: none;
+    }
+
+    button {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 25px;
+        background: white;
+        color: #5b4bb7;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-bottom: 15px;
+    }
+
+    button:active {
+        transform: scale(0.95);
+    }
+
+    #message {
+        font-size: 18px;
+        margin: 10px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🎯 Catch the Ball</h1>
+
+<div class="info">
+    <div>Score: <span id="score">0</span></div>
+    <div>Time: <span id="time">30</span>s</div>
+</div>
+
+<button onclick="startGame()">Start Game</button>
+
+<div id="message">Press Start to play!</div>
+
+<div id="game">
+    <div id="ball"></div>
+</div>
+
+<script>
+    const ball = document.getElementById("ball");
+    const game = document.getElementById("game");
+    const scoreText = document.getElementById("score");
+    const timeText = document.getElementById("time");
+    const message = document.getElementById("message");
+
+    let score = 0;
+    let time = 30;
+    let timer;
+
+    function moveBall() {
+        const maxX = game.clientWidth - ball.offsetWidth;
+        const maxY = game.clientHeight - ball.offsetHeight;
+
+        const x = Math.random() * maxX;
+        const y = Math.random() * maxY;
+
+        ball.style.left = x + "px";
+        ball.style.top = y + "px";
+    }
+
+    function startGame() {
+        score = 0;
+        time = 30;
+
+        scoreText.textContent = score;
+        timeText.textContent = time;
+        message.textContent = "Catch it! 🔴";
+
+        ball.style.display = "block";
+        moveBall();
+
+        clearInterval(timer);
+
+        timer = setInterval(() => {
+            time--;
+            timeText.textContent = time;
+
+            if (time <= 0) {
+                clearInterval(timer);
+                ball.style.display = "none";
+                message.textContent = "Game Over! 🎮 Final Score: " + score;
+            }
+        }, 1000);
+    }
+
+    ball.addEventListener("click", () => {
+        if (time > 0) {
+            score++;
+            scoreText.textContent = score;
+            moveBall();
+        }
+    });
+
+    ball.addEventListener("touchstart", (event) => {
+        event.preventDefault();
+
+        if (time > 0) {
+            score++;
+            scoreText.textContent = score;
+            moveBall();
+        }
+    });
+</script>
+
+</body>
+</html>
