@@ -1,0 +1,84 @@
+name: Build GAGAN CITY Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract game source
+        run: |
+          mkdir app
+          unzip -q gagan-city-source.zip -d app
+
+      - name: Install dependencies and Capacitor
+        working-directory: app
+        run: |
+          npm install --no-audit --no-fund
+          npm install @capacitor/core@7.4.3 @capacitor/android@7.4.3 --no-audit --no-fund
+          npm install --save-dev @capacitor/cli@7.4.3 --no-audit --no-fund
+          cat > capacitor.config.ts <<'EOF'
+          import type { CapacitorConfig } from '@capacitor/cli';
+          const config: CapacitorConfig = {
+            appId: 'com.gaganbuilds.gagancity',
+            appName: 'GAGAN CITY',
+            webDir: 'dist',
+            bundledWebRuntime: false
+          };
+          export default config;
+          EOF
+
+      - name: Build web game and create Android project
+        working-directory: app
+        run: |
+          npm run build
+          npx cap add android
+          npx cap sync android
+
+      - name: Lock game to landscape
+        working-directory: app
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          tree = ET.parse(p)
+          root = tree.getroot()
+          ns = '{http://schemas.android.com/apk/res/android}'
+          for activity in root.findall('.//activity'):
+              activity.set(ns + 'screenOrientation', 'landscape')
+          ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
+          tree.write(p, encoding='utf-8', xml_declaration=True)
+          PY
+
+      - name: Build installable debug APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GAGAN-CITY-APK
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
